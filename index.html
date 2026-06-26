@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI短剧/漫剧制作全流程指南</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .sidebar-header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-header .version {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .nav {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 10px 20px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+            border-left-color: var(--primary-light);
+        }
+
+        .nav-item.active {
+            background: #eff6ff;
+            color: var(--primary);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-section {
+            padding: 8px 20px 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-light);
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 280px;
+            flex: 1;
+            max-width: 900px;
+            padding: 40px 48px;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            padding: 48px 0 32px;
+            margin-bottom: 32px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .page-header .subtitle {
+            font-size: 16px;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 0 4px;
+        }
+
+        .badge-primary {
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .badge-secondary {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Sections */
+        section {
+            margin-bottom: 48px;
+        }
+
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 48px 0 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2 .icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin: 32px 0 16px;
+            padding-left: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        h4 {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text);
+            margin: 24px 0 12px;
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .card-highlight {
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+            border-left: 4px solid var(--primary);
+        }
+
+        .card-warning {
+            background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+            border-left: 4px solid var(--warning);
+        }
+
+        .card-danger {
+            background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
+            border-left: 4px solid var(--danger);
+        }
+
+        .card-success {
+            background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+            border-left: 4px solid var(--success);
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            font-size: 14px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Code Blocks */
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px 24px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        pre::before {
+            content: attr(data-lang);
+            position: absolute;
+            top: 8px;
+            right: 16px;
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        code {
+            font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace;
+        }
+
+        :not(pre) > code {
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--primary-dark);
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .checklist li {
+            position: relative;
+            padding-left: 32px;
+            margin-bottom: 12px;
+        }
+
+        .checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        /* Blockquote */
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #fffbeb;
+            padding: 16px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            color: #78350f;
+        }
+
+        blockquote strong {
+            color: #92400e;
+        }
+
+        /* Flow Diagram */
+        .flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 24px 0;
+            padding: 24px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .flow-step {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .flow-arrow {
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Tips Grid */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .tip-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border-top: 3px solid var(--primary);
+        }
+
+        .tip-card h4 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        /* Formula Box */
+        .formula {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 20px 0;
+        }
+
+        /* Mobile Toggle */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 200;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Back to top */
+        .back-to-top {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--primary);
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            text-decoration: none;
+            font-size: 20px;
+            transition: transform 0.2s;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 24px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .page-header h1 {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page-header h1 {
+                font-size: 24px;
+            }
+
+            .main {
+                padding: 16px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            h3 {
+                font-size: 18px;
+            }
+
+            .flow {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* Print */
+        @media print {
+            .sidebar, .menu-toggle, .back-to-top {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                max-width: 100%;
+                padding: 20px;
+            }
+
+            .card, .table-wrap {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 20px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>AI短剧/漫剧指南</h1>
+                <div class="version">v1.0 | 2026年6月</div>
+            </div>
+            <nav class="nav">
+                <div class="nav-section">概览</div>
+                <a href="#overview" class="nav-item active">整体工作流</a>
+                <a href="#tools" class="nav-item">工具选型</a>
+                <a href="#topic" class="nav-item">选题与定位</a>
+
+                <div class="nav-section">制作</div>
+                <a href="#script" class="nav-item">剧本与脚本</a>
+                <a href="#storyboard" class="nav-item">分镜设计</a>
+                <a href="#image-gen" class="nav-item">文生图规范</a>
+                <a href="#video-gen" class="nav-item">图生视频</a>
+                <a href="#editing" class="nav-item">剪辑与后期</a>
+
+                <div class="nav-section">运营</div>
+                <a href="#publish" class="nav-item">发布与运营</a>
+                <a href="#monetize" class="nav-item">变现路径</a>
+
+                <div class="nav-section">附录</div>
+                <a href="#pitfalls" class="nav-item">避坑指南</a>
+                <a href="#quickstart" class="nav-item">快速启动</a>
+                <a href="#prompts" class="nav-item">Prompt模板</a>
+                <a href="#files" class="nav-item">文件管理</a>
+
+                <div class="nav-section">更多</div>
+                <a href="ai-history-slides.html" class="nav-item" style="color: #2563eb; font-weight: 600;">🤖 人工智能发展史</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <header class="page-header">
+                <h1>AI短剧/漫剧制作全流程指南</h1>
+                <p class="subtitle">
+                    通过AI工具生成短视频内容，在社交媒体平台获取流量并实现变现
+                    <br><br>
+                    <span class="badge badge-primary">v1.0</span>
+                    <span class="badge badge-secondary">2026年6月</span>
+                </p>
+            </header>
+
+            <!-- Section 1: Overview -->
+            <section id="overview">
+                <h2><span class="icon">1</span>整体工作流（五阶段）</h2>
+
+                <div class="flow">
+                    <div class="flow-step">选题<br>与定位</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">剧本<br>与脚本</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">分镜<br>与画图</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">生成<br>与剪辑</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">发布<br>与运营</div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>阶段</th>
+                                <th>核心产出</th>
+                                <th>占比时间</th>
+                                <th>关键要求</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>选题与定位</strong></td>
+                                <td>账号定位 + 内容选题库</td>
+                                <td>10%</td>
+                                <td>选对赛道，内容才有流量</td>
+                            </tr>
+                            <tr>
+                                <td><strong>剧本与脚本</strong></td>
+                                <td>完整分集剧本 + 角色设定</td>
+                                <td>15%</td>
+                                <td>描写必须可视觉化</td>
+                            </tr>
+                            <tr>
+                                <td><strong>分镜与画图</strong></td>
+                                <td>角色卡 + 场景图 + 分镜图</td>
+                                <td>25%</td>
+                                <td>角色一致性是生命线</td>
+                            </tr>
+                            <tr>
+                                <td><strong>生成与剪辑</strong></td>
+                                <td>视频片段 + 完整成片</td>
+                                <td>40%</td>
+                                <td>后期占一半以上时间</td>
+                            </tr>
+                            <tr>
+                                <td><strong>发布与运营</strong></td>
+                                <td>多平台发布 + 数据复盘</td>
+                                <td>10%</td>
+                                <td>平台规则 + 数据驱动</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card card-warning">
+                    <strong>⚠️ 避坑：</strong>很多人把80%时间花在生成上，却忽略了后期和运营。实际上后期和运营才是决定流量的关键。
+                </div>
+            </section>
+
+            <!-- Section 2: Tools -->
+            <section id="tools">
+                <h2><span class="icon">2</span>工具选型（推荐组合）</h2>
+
+                <h3>核心工具链（个人创作者推荐）</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>环节</th>
+                                <th>首选工具</th>
+                                <th>用途</th>
+                                <th>费用</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>选题调研</strong></td><td>抖音热点榜 / 快手风向标</td><td>追踪热门话题和爆款元素</td><td>免费</td></tr>
+                            <tr><td><strong>剧本创作</strong></td><td>DeepSeek</td><td>故事大纲、分集脚本、角色设定</td><td>免费</td></tr>
+                            <tr><td><strong>角色设定</strong></td><td>即梦AI</td><td>生成角色标准形象卡 + 锁定一致性</td><td>付费/免费额度</td></tr>
+                            <tr><td><strong>场景图生成</strong></td><td>即梦AI / Midjourney</td><td>批量生成场景和镜头图</td><td>付费</td></tr>
+                            <tr><td><strong>图生视频</strong></td><td>可灵AI 3.0</td><td>物理真实感最强、高清画质</td><td>付费</td></tr>
+                            <tr><td><strong>批量生成</strong></td><td>Seedance 2.0</td><td>低成本试错、快速抽卡</td><td>付费</td></tr>
+                            <tr><td><strong>剪辑后期</strong></td><td>剪映专业版</td><td>拼接、调色、配音、字幕、特效</td><td>免费</td></tr>
+                            <tr><td><strong>配音</strong></td><td>剪映内置TTS / ElevenLabs</td><td>AI配音或真人配音</td><td>免费/付费</td></tr>
+                            <tr><td><strong>封面制作</strong></td><td>即梦AI / 稿定设计</td><td>视频封面、标题图</td><td>免费/付费</td></tr>
+                            <tr><td><strong>数据追踪</strong></td><td>抖音创作者中心 / 新榜</td><td>播放量、完播率、互动率</td><td>免费</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>按内容类型选择工具组合</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>🎋 古风/仙侠/玄幻</h4>
+                        <p>即梦AI（主力）+ 可灵AI（特效）+ 剪映<br><small>即梦AI古风风格最佳</small></p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>🏙️ 都市/情感/现代</h4>
+                        <p>海螺AI（表情）+ Vidu（对话）+ 剪映<br><small>情感戏需要细腻表情</small></p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>😂 搞笑/沙雕/解压</h4>
+                        <p>即梦AI + 可灵AI（动作夸张）+ 剪映<br><small>夸张动作是搞笑核心</small></p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>🚀 科幻/异世界/奇幻</h4>
+                        <p>海螺AI（复杂动作）+ Vidu（长镜头）+ 可灵AI<br><small>复杂场景需要多工具配合</small></p>
+                    </div>
+                </div>
+
+                <h3>按预算选择方案</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>预算</th><th>方案</th><th>月产能</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>0元</strong></td><td>DeepSeek + 即梦AI免费额度 + 剪映免费</td><td>1-2集/周</td></tr>
+                            <tr><td><strong>100-300元/月</strong></td><td>即梦AI会员 + 可灵AI会员 + 剪映</td><td>3-5集/周</td></tr>
+                            <tr><td><strong>500-1000元/月</strong></td><td>全工具链会员 + 配音升级</td><td>7-10集/周</td></tr>
+                            <tr><td><strong>团队化</strong></td><td>自建GPU + 开源模型 + 全职剪辑</td><td>日更1-3集</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 3: Topic -->
+            <section id="topic">
+                <h2><span class="icon">3</span>选题与定位</h2>
+
+                <h3>热门赛道（2026年高流量赛道）</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>赛道</th><th>特点</th><th>变现难度</th><th>竞争程度</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>逆袭/打脸</strong></td><td>主角从底层崛起，打脸反派</td><td>低</td><td>高</td></tr>
+                            <tr><td><strong>甜宠/霸总</strong></td><td>霸道总裁爱上我、甜宠日常</td><td>低</td><td>高</td></tr>
+                            <tr><td><strong>古风/仙侠</strong></td><td>修仙、宫斗、穿越</td><td>中</td><td>高</td></tr>
+                            <tr><td><strong>悬疑/惊悚</strong></td><td>密室、探案、怪谈</td><td>中</td><td>中</td></tr>
+                            <tr><td><strong>搞笑/沙雕</strong></td><td>反转、玩梗、无厘头</td><td>低</td><td>中</td></tr>
+                            <tr><td><strong>家庭/情感</strong></td><td>婆媳、育儿、职场</td><td>低</td><td>高</td></tr>
+                            <tr><td><strong>科幻/奇幻</strong></td><td>异世界、未来科技</td><td>高</td><td>低</td></tr>
+                            <tr><td><strong>少儿/动画</strong></td><td>科普、故事、亲子</td><td>低</td><td>中</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>选题公式</h3>
+                <div class="formula">
+                    爆款选题 = 热门题材 + 情绪钩子 + 差异化 twist
+                </div>
+
+                <h3>选题调研清单（每次开新剧本前必做）</h3>
+                <ul class="checklist">
+                    <li>在抖音/快手搜索同题材，看前10个爆款视频的点赞和评论</li>
+                    <li>分析爆款的开头3秒是什么画面/台词</li>
+                    <li>分析爆款的评论区，观众在讨论什么（情绪、角色、剧情）</li>
+                    <li>记录完播率高的视频的结构（钩子 → 铺垫 → 冲突 → 高潮 → 悬念）</li>
+                    <li>确定自己内容的差异化点（不能和爆款一模一样，要有新角度）</li>
+                </ul>
+
+                <h3>账号定位矩阵</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>维度</th><th>问题</th><th>示例</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>受众</strong></td><td>给谁看？</td><td>18-25岁女性 / 25-35岁男性 / 少儿家长</td></tr>
+                            <tr><td><strong>情绪</strong></td><td>提供什么情绪价值？</td><td>爽感 / 甜感 / 恐惧感 / 笑点</td></tr>
+                            <tr><td><strong>风格</strong></td><td>什么视觉风格？</td><td>古风动漫 / 现代写实 / 沙雕卡通</td></tr>
+                            <tr><td><strong>时长</strong></td><td>单集多久？</td><td>1-3分钟（短视频）/ 3-10分钟（中视频）</td></tr>
+                            <tr><td><strong>频率</strong></td><td>多久更新？</td><td>日更 / 周更3集 / 周更1集</td></tr>
+                            <tr><td><strong>平台</strong></td><td>首发哪个平台？</td><td>抖音 / 快手 / 小红书 / B站 / 视频号</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 4: Script -->
+            <section id="script">
+                <h2><span class="icon">4</span>剧本与脚本规范</h2>
+
+                <h3>剧本结构（短视频专用）</h3>
+                <div class="flow">
+                    <div class="flow-step">开头钩子<br><small>0-3秒</small></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">铺垫<br><small>3-15秒</small></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">冲突<br><small>15-45秒</small></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">高潮<br><small>45-75秒</small></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">悬念/反转<br><small>75-90秒</small></div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>部分</th><th>时长</th><th>功能</th><th>要求</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>开头钩子</strong></td><td>0-3秒</td><td>留住观众</td><td>必须有强视觉冲击或悬念台词</td></tr>
+                            <tr><td><strong>铺垫</strong></td><td>3-15秒</td><td>建立情境</td><td>快速交代人物关系和背景</td></tr>
+                            <tr><td><strong>冲突</strong></td><td>15-45秒</td><td>制造矛盾</td><td>主角遇到阻碍或挑战</td></tr>
+                            <tr><td><strong>高潮</strong></td><td>45-75秒</td><td>情绪释放</td><td>打脸、表白、揭秘、战斗</td></tr>
+                            <tr><td><strong>悬念/反转</strong></td><td>75-90秒</td><td>引导下一集</td><td>必须留钩子，让观众想看下集</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>单集字数与时长对照</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>时长</th><th>字数</th><th>镜头数</th><th>适用平台</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>1-3分钟</strong></td><td>800-1500字</td><td>15-25个</td><td>抖音、快手、视频号</td></tr>
+                            <tr><td><strong>3-5分钟</strong></td><td>1500-2500字</td><td>25-40个</td><td>抖音中视频、B站</td></tr>
+                            <tr><td><strong>5-10分钟</strong></td><td>2500-5000字</td><td>40-70个</td><td>红果短剧、优酷、爱奇艺</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>剧本描写规范（核心！）</h3>
+                <div class="card card-danger">
+                    <strong>AI只能理解"可视觉化的描述"，抽象情绪描述无法生成画面。</strong>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th style="width:45%">❌ 错误写法</th><th style="width:55%">✅ 正确写法</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>"她很悲伤"</td><td>"她低头垂眸，眼眶泛红，双手紧握成拳，肩膀微微颤抖"</td></tr>
+                            <tr><td>"他很愤怒"</td><td>"他双目圆睁，额头青筋暴起，右手紧握剑柄，指节发白"</td></tr>
+                            <tr><td>"两人深情对望"</td><td>"她仰起头，他俯身靠近，两人鼻尖相距寸许，眼神交织"</td></tr>
+                            <tr><td>"气氛紧张"</td><td>"乌云密布，电闪雷鸣，狂风卷起落叶，两人对峙于悬崖边"</td></tr>
+                            <tr><td>"她笑了"</td><td>"她嘴角微微上扬，眼睛弯成月牙，抬手轻掩嘴角的笑意"</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>用DeepSeek生成剧本的标准Prompt</h3>
+                <pre data-lang="prompt"><code>请你帮我写一个【古风仙侠】题材的短剧剧本，目标受众是【18-25岁女性】。
+
+要求：
+1. 单集时长约3分钟，共5集
+2. 每集必须包含：开头钩子、铺垫、冲突、高潮、悬念结尾
+3. 所有场景描写必须可视觉化（描述具体动作、表情、环境，而非抽象情绪）
+4. 主角设定：【姓名、年龄、外貌特征、性格、标志性服装/配饰】
+5. 故事梗概：【一句话概括】
+6. 每集开头3秒必须有强视觉冲击力或悬念
+7. 每集结尾必须留悬念，引导观众想看下一集
+
+请按以下格式输出：
+- 故事梗概
+- 角色设定（含外貌描述，方便AI画图）
+- 分集剧本（每集含：场景、镜头描述、台词、动作）</code></pre>
+            </section>
+
+            <!-- Section 5: Storyboard -->
+            <section id="storyboard">
+                <h2><span class="icon">5</span>分镜设计规范</h2>
+
+                <h3>分镜表格式</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>镜号</th><th>时长</th><th>景别</th><th>画面描述</th><th>运镜</th><th>台词/音效</th><th>备注</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>01</td><td>3s</td><td>特写</td><td>女主眼睛特写，瞳孔中倒映着火焰</td><td>固定</td><td>—</td><td>开场钩子</td></tr>
+                            <tr><td>02</td><td>5s</td><td>全景</td><td>宫殿大火，女主站在殿前，衣袂翻飞</td><td>推轨前移</td><td>火焰声</td><td>建立场景</td></tr>
+                            <tr><td>03</td><td>4s</td><td>中景</td><td>男主持剑从火光中走出，表情冷峻</td><td>固定</td><td>脚步声</td><td>冲突引入</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>景别与时长建议</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>景别</th><th>适用场景</th><th>建议时长</th><th>说明</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>特写</strong></td><td>表情、眼神、手部动作</td><td>2-4秒</td><td>情绪放大</td></tr>
+                            <tr><td><strong>近景</strong></td><td>对话、单人反应</td><td>3-5秒</td><td>最常用</td></tr>
+                            <tr><td><strong>中景</strong></td><td>两人互动、动作展示</td><td>4-6秒</td><td>叙事主力</td></tr>
+                            <tr><td><strong>全景</strong></td><td>环境交代、大场面</td><td>3-5秒</td><td>不要过长</td></tr>
+                            <tr><td><strong>远景</strong></td><td>风景、氛围、过渡</td><td>2-4秒</td><td>用于转场</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>运镜方式对照</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>运镜</th><th>英文</th><th>效果</th><th>使用场景</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>推</strong></td><td>Zoom In</td><td>强调、聚焦</td><td>从全景推到人物表情</td></tr>
+                            <tr><td><strong>拉</strong></td><td>Zoom Out</td><td>展开、交代</td><td>从人物拉到环境</td></tr>
+                            <tr><td><strong>摇</strong></td><td>Pan</td><td>环顾、跟随</td><td>人物走动时的环境展示</td></tr>
+                            <tr><td><strong>移</strong></td><td>Track</td><td>侧面跟随</td><td>人物行走、追逐</td></tr>
+                            <tr><td><strong>升</strong></td><td>Crane Up</td><td>提升、宏大感</td><td>从地面升到天空</td></tr>
+                            <tr><td><strong>降</strong></td><td>Crane Down</td><td>逼近、压迫感</td><td>从天空降到人物</td></tr>
+                            <tr><td><strong>固定</strong></td><td>Static</td><td>稳定、对话</td><td>对话场景、静态表情</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 6: Image Gen -->
+            <section id="image-gen">
+                <h2><span class="icon">6</span>文生图规范（角色与场景）</h2>
+
+                <h3>提示词六要素结构</h3>
+                <div class="formula">
+                    主体描述 + 动作表情 + 环境背景 + 光线色调 + 视角构图 + 风格标签
+                </div>
+
+                <h3>角色提示词模板</h3>
+                <pre data-lang="prompt"><code>【人物描述】
+A young woman, 18 years old, fair skin, long black hair with silver hairpin, 
+phoenix eyes, red lips, wearing a flowing white hanfu with blue embroidery, 
+standing in a bamboo forest, dappled sunlight filtering through leaves, 
+medium shot, soft focus background, anime illustration style, 
+8k, highly detailed, masterpiece
+
+【古风男主】
+A handsome young man, 20 years old, sharp jawline, deep dark eyes, 
+long black hair tied with jade crown, wearing dark blue brocade robe 
+with gold dragon patterns, standing on a cliff edge overlooking clouds, 
+wind blowing his hair and robe, golden hour lighting, wide shot, 
+cinematic composition, anime style, 8k, highly detailed</code></pre>
+
+                <h3>场景提示词模板</h3>
+                <pre data-lang="prompt"><code>【古风宫殿】
+Ancient Chinese palace interior, grand hall with red pillars and golden decorations, 
+marble floor reflecting candlelight, throne at the far end, silk curtains billowing, 
+soft warm lighting from lanterns, symmetrical composition, anime background style, 
+8k, highly detailed, masterpiece
+
+【现代都市夜景】
+Modern city skyline at night, neon lights reflecting on wet pavement, 
+rainy street with passing cars, protagonist standing under a street lamp, 
+cool blue and purple tones, shallow depth of field, cinematic lighting, 
+realistic anime style, 8k, highly detailed</code></pre>
+
+                <h3>必备负面提示词（Negative Prompt）</h3>
+                <pre data-lang="prompt"><code>low quality, worst quality, blurry, distorted hands, extra fingers, 
+deformed face, bad anatomy, bad proportions, watermark, signature, 
+text, cropped, out of frame, ugly, duplicate, mutation, extra limbs, 
+incorrect eyes, fused fingers, mutated hands, poorly drawn hands, 
+畸形, 变形, 低质量</code></pre>
+
+                <h3>角色一致性操作步骤（即梦AI）</h3>
+                <div class="card card-highlight">
+                    <ol>
+                        <li><strong>生成角色标准卡</strong>：为每个角色生成正面、侧面、背面、3/4侧面、表情集（喜/怒/哀/乐/惊）</li>
+                        <li><strong>使用"角色参考"功能</strong>：在即梦AI中上传角色标准图，锁定形象</li>
+                        <li><strong>统一风格标签</strong>：每次生成角色时使用相同的风格描述词</li>
+                        <li><strong>统一负面提示词</strong>：使用相同的负面提示词排除干扰</li>
+                        <li><strong>建立角色素材库</strong>：将每个角色的标准图按分类保存</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Section 7: Video Gen -->
+            <section id="video-gen">
+                <h2><span class="icon">7</span>图生视频规范</h2>
+
+                <h3>核心参数设置</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>参数</th><th>推荐值</th><th>说明</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>时长</strong></td><td>5-10秒</td><td>单次生成极限，过长需要分段</td></tr>
+                            <tr><td><strong>分辨率</strong></td><td>720p-1080p</td><td>平台推荐1080p，但生成速度较慢</td></tr>
+                            <tr><td><strong>运动强度</strong></td><td>中低</td><td>太高容易画面崩坏</td></tr>
+                            <tr><td><strong>帧率</strong></td><td>24-30fps</td><td>标准视频帧率</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>图生视频提示词模板</h3>
+                <pre data-lang="prompt"><code>【基础运动】
+A character gently swaying, hair flowing in the wind, subtle breathing motion, 
+soft ambient lighting, stable camera
+
+【情感动作】
+A character slowly turning their head, eyes meeting the camera, 
+slight smile forming, warm golden hour lighting, shallow depth of field
+
+【战斗动作】
+A character drawing a sword in one fluid motion, blade gleaming, 
+cloth and hair dynamic movement, dramatic lighting, cinematic slow motion
+
+【环境运动】
+Gentle snowfall, wind rustling through autumn leaves, 
+ripples on water surface, warm sunlight filtering through trees, 
+stable wide shot</code></pre>
+
+                <h3>抽卡策略（关键！）</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>策略</th><th>操作</th><th>效果</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>多版本生成</strong></td><td>同一镜头生成2-3个版本</td><td>提高成功率</td></tr>
+                            <tr><td><strong>工具交叉</strong></td><td>同一镜头用不同工具各生成一次</td><td>选择最佳画质</td></tr>
+                            <tr><td><strong>分段生成</strong></td><td>长镜头拆成2-3个短片段</td><td>降低失败率</td></tr>
+                            <tr><td><strong>Draft模式</strong></td><td>先用Seedance Draft快速试错</td><td>降低成本</td></tr>
+                            <tr><td><strong>固定种子</strong></td><td>满意的镜头固定随机种子微调</td><td>保持一致性</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>按镜头类型选择工具</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>镜头类型</th><th>推荐工具</th><th>原因</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>静态表情/对话</strong></td><td>即梦AI / 海螺AI</td><td>人物稳定性好</td></tr>
+                            <tr><td><strong>武打/动作</strong></td><td>可灵AI 3.0</td><td>物理真实感最强</td></tr>
+                            <tr><td><strong>大场景/特效</strong></td><td>可灵AI / 海螺AI</td><td>3D运动能力好</td></tr>
+                            <tr><td><strong>长镜头叙事</strong></td><td>Vidu</td><td>支持16秒长视频</td></tr>
+                            <tr><td><strong>群戏/多角色</strong></td><td>Vidu</td><td>多角色互动自然</td></tr>
+                            <tr><td><strong>快速试错</strong></td><td>Seedance 2.0</td><td>Draft模式成本低</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 8: Editing -->
+            <section id="editing">
+                <h2><span class="icon">8</span>剪辑与后期规范</h2>
+
+                <h3>剪辑流程</h3>
+                <div class="flow">
+                    <div class="flow-step">素材导入</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">粗剪</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">精剪</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">调色</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">配音</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">字幕</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">音效</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">导出</div>
+                </div>
+
+                <h3>剪辑节奏公式</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>内容类型</th><th>平均镜头时长</th><th>剪辑节奏</th><th>说明</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>爽文/逆袭</strong></td><td>2-3秒/镜头</td><td>快切</td><td>快节奏，不给观众喘息</td></tr>
+                            <tr><td><strong>甜宠/恋爱</strong></td><td>4-6秒/镜头</td><td>中速</td><td>慢下来，让观众感受情绪</td></tr>
+                            <tr><td><strong>悬疑/惊悚</strong></td><td>3-5秒/镜头</td><td>忽快忽慢</td><td>紧张时快，揭秘时慢</td></tr>
+                            <tr><td><strong>搞笑/沙雕</strong></td><td>2-4秒/镜头</td><td>快切+停顿</td><td>笑点处停顿1秒</td></tr>
+                            <tr><td><strong>情感/虐心</strong></td><td>5-8秒/镜头</td><td>慢速</td><td>长镜头放大情绪</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>调色统一（多工具生成必做）</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>问题</th><th>解决方案</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>色调偏冷/偏暖不一致</td><td>剪映"调节"→ 色温统一调整</td></tr>
+                            <tr><td>饱和度差异</td><td>剪映"调节"→ 饱和度统一</td></tr>
+                            <tr><td>亮度不一致</td><td>剪映"调节"→ 亮度/对比度统一</td></tr>
+                            <tr><td>整体风格不统一</td><td>添加统一滤镜或LUT</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>配音规范</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>类型</th><th>工具</th><th>建议</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>旁白/解说</strong></td><td>剪映TTS</td><td>根据内容选择沉稳男声/温柔女声</td></tr>
+                            <tr><td><strong>角色对话</strong></td><td>ElevenLabs / 真人配音</td><td>角色多建议真人配音</td></tr>
+                            <tr><td><strong>情感戏</strong></td><td>真人配音</td><td>AI情感表达有限</td></tr>
+                            <tr><td><strong>搞笑内容</strong></td><td>剪映TTS（搞怪音色）</td><td>夸张效果更搞笑</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>字幕规范</h3>
+                <div class="card card-highlight">
+                    <ul>
+                        <li><strong>字体</strong>：选择清晰易读字体，避免花哨字体</li>
+                        <li><strong>颜色</strong>：白色字体+黑色描边，确保任何背景可见</li>
+                        <li><strong>位置</strong>：底部居中，不遮挡画面主体</li>
+                        <li><strong>时长</strong>：每句字幕显示时间 ≥ 说话时长 + 0.5秒</li>
+                        <li><strong>字数</strong>：每行不超过12个字，避免换行拥挤</li>
+                        <li><strong>特效</strong>：简单淡入淡出即可，避免花哨动画</li>
+                    </ul>
+                </div>
+
+                <h3>BGM与音效</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>场景</th><th>BGM类型</th><th>音效</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>紧张对峙</strong></td><td>低频鼓点、弦乐</td><td>心跳声、呼吸声</td></tr>
+                            <tr><td><strong>情感高潮</strong></td><td>钢琴/小提琴独奏</td><td>环境音减弱，突出台词</td></tr>
+                            <tr><td><strong>战斗场景</strong></td><td>快节奏电子/管弦乐</td><td>刀剑碰撞、爆炸、风声</td></tr>
+                            <tr><td><strong>搞笑反转</strong></td><td>滑稽音效、突然静音</td><td>滑稽音效（如"咚"、"咻"）</td></tr>
+                            <tr><td><strong>悬疑揭秘</strong></td><td>悬疑弦乐、渐强</td><td>突然静音 → 惊雷/尖叫</td></tr>
+                            <tr><td><strong>温馨日常</strong></td><td>轻快吉他/钢琴</td><td>鸟鸣、风声、咖啡杯声</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 9: Publish -->
+            <section id="publish">
+                <h2><span class="icon">9</span>发布与运营策略</h2>
+
+                <h3>平台选择矩阵</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>平台</th><th>受众</th><th>最佳时长</th><th>变现方式</th><th>特点</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>抖音</strong></td><td>全年龄</td><td>1-3分钟</td><td>星图广告、直播带货</td><td>流量最大，算法推荐强</td></tr>
+                            <tr><td><strong>快手</strong></td><td>下沉市场</td><td>1-5分钟</td><td>磁力金牛、直播</td><td>老铁文化，粘性高</td></tr>
+                            <tr><td><strong>小红书</strong></td><td>18-30岁女性</td><td>1-2分钟</td><td>品牌合作、带货</td><td>种草属性强</td></tr>
+                            <tr><td><strong>B站</strong></td><td>18-25岁</td><td>3-10分钟</td><td>创作激励、充电</td><td>社区氛围好，长尾流量</td></tr>
+                            <tr><td><strong>视频号</strong></td><td>25-45岁</td><td>1-3分钟</td><td>直播带货、私域</td><td>微信生态，转化率高</td></tr>
+                            <tr><td><strong>红果短剧</strong></td><td>全年龄</td><td>10-20分钟</td><td>分成、广告</td><td>短剧专属平台</td></tr>
+                            <tr><td><strong>YouTube</strong></td><td>海外</td><td>3-15分钟</td><td>广告分成</td><td>海外收入，版权安全</td></tr>
+                            <tr><td><strong>TikTok</strong></td><td>海外Z世代</td><td>15-60秒</td><td>创作者基金、直播</td><td>海外抖音</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>多平台分发策略</h3>
+                <div class="card card-highlight">
+                    <p><strong>首发平台：</strong>抖音（获取最大初始流量）</p>
+                    <p>↓ 30分钟后</p>
+                    <p><strong>同步平台：</strong>快手、视频号、小红书</p>
+                    <p>↓ 1小时后</p>
+                    <p><strong>中视频平台：</strong>B站（剪辑成长版本）</p>
+                    <p>↓ 每周汇总</p>
+                    <p><strong>海外平台：</strong>YouTube、TikTok（需翻译或重新配音）</p>
+                </div>
+
+                <h3>标题公式</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>数字+悬念</h4>
+                        <p>"她活了3000年，第1次遇到这样的人"</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>身份反转</h4>
+                        <p>"扫地的老头，竟是隐世仙尊"</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>冲突前置</h4>
+                        <p>"结婚当天，新郎当众逃婚"</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>疑问式</h4>
+                        <p>"如果重来一次，你会怎么选？"</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>情绪词</h4>
+                        <p>"虐哭！这集看完我哭了一晚上"</p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>地域+猎奇</h4>
+                        <p>"东北人第一次吃甜豆腐脑，反应绝了"</p>
+                    </div>
+                </div>
+
+                <h3>发布时间与频率</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>平台</th><th>最佳发布时间</th><th>建议频率</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>抖音</strong></td><td>7:00-9:00, 12:00-13:00, 18:00-22:00</td><td>日更1-3条</td></tr>
+                            <tr><td><strong>快手</strong></td><td>12:00-13:00, 18:00-21:00</td><td>日更1-2条</td></tr>
+                            <tr><td><strong>小红书</strong></td><td>12:00-13:00, 19:00-21:00</td><td>周3-5条</td></tr>
+                            <tr><td><strong>B站</strong></td><td>11:00-13:00, 17:00-19:00</td><td>周1-3条</td></tr>
+                            <tr><td><strong>视频号</strong></td><td>7:00-9:00, 12:00-13:00, 18:00-20:00</td><td>日更1条</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>数据复盘清单（每周必做）</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>指标</th><th>优秀标准</th><th>低于标准怎么办</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>播放量</strong></td><td>粉丝数×10</td><td>检查开头3秒钩子</td></tr>
+                            <tr><td><strong>完播率</strong></td><td>&gt;30%</td><td>剪辑节奏加快，减少冗余</td></tr>
+                            <tr><td><strong>点赞率</strong></td><td>&gt;3%</td><td>内容共鸣度不够，加强情绪</td></tr>
+                            <tr><td><strong>评论率</strong></td><td>&gt;1%</td><td>增加争议点或互动引导</td></tr>
+                            <tr><td><strong>转发率</strong></td><td>&gt;0.5%</td><td>内容价值感不够，增加干货或笑点</td></tr>
+                            <tr><td><strong>粉丝增长</strong></td><td>日增&gt;100</td><td>保持更新频率，优化内容方向</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 10: Monetize -->
+            <section id="monetize">
+                <h2><span class="icon">10</span>变现路径</h2>
+
+                <h3>变现方式矩阵</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>变现方式</th><th>门槛</th><th>收入量级</th><th>周期</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>平台创作激励</strong></td><td>低</td><td>千次播放1-10元</td><td>即时</td></tr>
+                            <tr><td><strong>星图广告/商单</strong></td><td>中（1万+粉丝）</td><td>500-50000元/条</td><td>1-3月</td></tr>
+                            <tr><td><strong>直播带货</strong></td><td>中（1000+粉丝）</td><td>无上限</td><td>1-3月</td></tr>
+                            <tr><td><strong>知识付费</strong></td><td>中高（专业度）</td><td>99-999元/人</td><td>3-6月</td></tr>
+                            <tr><td><strong>短剧分发</strong></td><td>低</td><td>按播放量分成</td><td>即时</td></tr>
+                            <tr><td><strong>版权出售</strong></td><td>高（作品质量）</td><td>一次性或分成</td><td>6月+</td></tr>
+                            <tr><td><strong>私域引流</strong></td><td>中</td><td>无上限</td><td>3-6月</td></tr>
+                            <tr><td><strong>海外平台</strong></td><td>低</td><td>美元结算</td><td>1-3月</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>变现优先级建议（新手）</h3>
+                <div class="flow">
+                    <div class="flow-step">第一阶段<br><small>0-1万粉丝</small></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">第二阶段<br><small>1-10万粉丝</small></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">第三阶段<br><small>10万+粉丝</small></div>
+                </div>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <h4>第一阶段</h4>
+                        <p>平台创作激励 + 短剧分发<br><small>快速积累，测试内容方向</small></p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>第二阶段</h4>
+                        <p>星图广告 + 直播带货<br><small>开始稳定收入</small></p>
+                    </div>
+                    <div class="tip-card">
+                        <h4>第三阶段</h4>
+                        <p>知识付费 + 品牌合作 + 私域<br><small>建立长期收入体系</small></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 11: Pitfalls -->
+            <section id="pitfalls">
+                <h2><span class="icon">11</span>避坑指南（血泪教训）</h2>
+
+                <h3>内容避坑</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>坑</th><th>后果</th><th>解决方案</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>用未授权IP（小说/影视/游戏）</td><td>下架、封号、法律诉讼</td><td>原创剧本或购买授权</td></tr>
+                            <tr><td>画面过于血腥/暴露</td><td>限流、封号</td><td>自我审查，避免敏感画面</td></tr>
+                            <tr><td>误导性标题（标题党）</td><td>限流、用户投诉</td><td>标题有悬念但不虚假宣传</td></tr>
+                            <tr><td>内容同质化严重</td><td>无推荐流量</td><td>找到差异化角度</td></tr>
+                            <tr><td>忽视评论区</td><td>错失改进机会</td><td>每天回复评论，收集反馈</td></tr>
+                            <tr><td>不做数据复盘</td><td>盲目创作，效率低</td><td>每周分析数据，调整方向</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>技术避坑</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>坑</th><th>后果</th><th>解决方案</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>追求单镜头完美</td><td>整体进度卡住</td><td>80%可用即可，先完成再完美</td></tr>
+                            <tr><td>不建素材库</td><td>每次从零开始</td><td>建立可复用角色、场景、分镜库</td></tr>
+                            <tr><td>忽视角色一致性</td><td>观众出戏</td><td>使用角色参考/LoRA锁定</td></tr>
+                            <tr><td>单次生成过长视频</td><td>画面崩坏</td><td>拆成5-10秒片段分别生成</td></tr>
+                            <tr><td>不做调色统一</td><td>成片质量差</td><td>剪映统一调色后再导出</td></tr>
+                            <tr><td>配音太机械</td><td>观众流失</td><td>情感戏用真人配音</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>运营避坑</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>坑</th><th>后果</th><th>解决方案</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>只发一个平台</td><td>流量天花板低</td><td>多平台分发，扩大覆盖面</td></tr>
+                            <tr><td>断更超过3天</td><td>算法降权</td><td>提前储备内容，保持更新</td></tr>
+                            <tr><td>不与粉丝互动</td><td>粘性下降</td><td>每天回复评论，建立社群</td></tr>
+                            <tr><td>盲目追热点</td><td>内容质量下降</td><td>热点+自身定位结合</td></tr>
+                            <tr><td>过早变现（&lt;1000粉丝）</td><td>影响账号权重</td><td>先养号，再变现</td></tr>
+                            <tr><td>不关注平台规则变化</td><td>突然限流</td><td>每月查看平台最新规则</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 12: Quick Start -->
+            <section id="quickstart">
+                <h2><span class="icon">12</span>快速启动清单（从0到第一集）</h2>
+
+                <h3>Day 1：准备与选题</h3>
+                <ul class="checklist">
+                    <li>注册/登录：即梦AI、可灵AI、DeepSeek、剪映</li>
+                    <li>确定账号定位（受众、情绪、风格、时长）</li>
+                    <li>在抖音搜索同题材爆款，分析前10个视频</li>
+                    <li>用DeepSeek生成第一个3分钟剧本（5集大纲）</li>
+                </ul>
+
+                <h3>Day 2：角色与分镜</h3>
+                <ul class="checklist">
+                    <li>用即梦AI生成主角标准形象卡（正/侧/背/表情）</li>
+                    <li>建立角色素材库文件夹</li>
+                    <li>完成第一集分镜表（15-25个镜头）</li>
+                    <li>用即梦AI批量生成分镜图</li>
+                </ul>
+
+                <h3>Day 3：图生视频</h3>
+                <ul class="checklist">
+                    <li>将分镜图导入可灵AI/即梦AI生成视频片段</li>
+                    <li>每个镜头生成2-3个版本</li>
+                    <li>筛选最佳版本，命名保存</li>
+                    <li>检查角色一致性，不一致的重画或重生成</li>
+                </ul>
+
+                <h3>Day 4：剪辑与后期</h3>
+                <ul class="checklist">
+                    <li>将视频片段导入剪映，按分镜顺序拼接</li>
+                    <li>调整节奏，删除冗余镜头</li>
+                    <li>统一调色</li>
+                    <li>添加配音和BGM</li>
+                    <li>添加字幕和音效</li>
+                    <li>导出成片</li>
+                </ul>
+
+                <h3>Day 5：发布与复盘</h3>
+                <ul class="checklist">
+                    <li>制作封面图和标题</li>
+                    <li>首发抖音，30分钟后同步其他平台</li>
+                    <li>回复评论区前20条评论</li>
+                    <li>记录数据（播放量、完播率、点赞、评论）</li>
+                    <li>分析哪些镜头/情节数据最好，优化后续内容</li>
+                </ul>
+            </section>
+
+            <!-- Section 13: Prompts -->
+            <section id="prompts">
+                <h2><span class="icon">13</span>附录：常用Prompt模板</h2>
+
+                <h3>DeepSeek写剧本Prompt</h3>
+                <pre data-lang="prompt"><code>请帮我写一个【题材】短剧剧本，目标受众是【受众描述】。
+
+故事梗概：【一句话概括】
+主角设定：【姓名、年龄、外貌、性格、标志性特征】
+
+要求：
+1. 单集【时长】，共【集数】集
+2. 每集结构：开头钩子（3秒）→ 铺垫 → 冲突 → 高潮 → 悬念结尾
+3. 所有描写必须可视觉化（具体动作、表情、环境，而非抽象情绪）
+4. 每集开头必须有强视觉冲击力或悬念台词
+5. 每集结尾必须留悬念，引导观众想看下一集
+6. 台词风格：【现代口语/古风文言/搞笑无厘头】
+
+请按以下格式输出：
+- 故事梗概
+- 角色设定（含外貌描述，方便AI画图）
+- 分集剧本（每集含：场景、镜头描述、台词、动作）</code></pre>
+
+                <h3>即梦AI角色生成Prompt</h3>
+                <pre data-lang="prompt"><code>A 【年龄】year old 【性别】character, 【外貌特征】, 
+【发型描述】, 【眼睛描述】, 
+wearing 【服装描述】, 
+【姿态/动作】, 【环境背景】, 
+【光线描述】, 【景别】, 
+anime illustration style, 8k, highly detailed, masterpiece
+
+-- 负面提示词 --
+low quality, worst quality, blurry, distorted hands, extra fingers, 
+deformed face, bad anatomy, watermark, text, 畸形, 变形</code></pre>
+
+                <h3>图生视频Prompt（可灵AI）</h3>
+                <pre data-lang="prompt"><code>【基础版】
+A character gently swaying, subtle breathing motion, 
+soft ambient lighting, stable camera, cinematic quality
+
+【动作版】
+A character 【具体动作，如：drawing a sword / turning around / walking forward】, 
+fluid and natural movement, dynamic cloth and hair movement, 
+【光线描述】, cinematic composition, 8k quality
+
+【情感版】
+A character slowly turning their head, eyes meeting the camera, 
+slight 【表情，如：smile / tear / frown】 forming, 
+【光线描述】, shallow depth of field, emotional cinematic shot</code></pre>
+
+                <h3>标题生成Prompt（DeepSeek）</h3>
+                <pre data-lang="prompt"><code>请帮我为以下短剧生成10个爆款标题：
+
+剧情简介：【剧情简介】
+目标受众：【受众】
+平台：【抖音/快手/小红书】
+
+要求：
+1. 每个标题不超过20个字
+2. 必须有情绪钩子或悬念
+3. 适合短视频平台算法推荐
+4. 避免标题党但要有吸引力
+5. 给出每个标题的推荐理由</code></pre>
+            </section>
+
+            <!-- Section 14: Files -->
+            <section id="files">
+                <h2><span class="icon">14</span>文件管理规范</h2>
+
+                <h3>项目文件夹结构</h3>
+                <pre data-lang="tree"><code>📁 AI短剧项目
+├── 📁 01_选题与剧本
+│   ├── 选题调研.xlsx
+│   ├── 故事大纲.docx
+│   ├── 分集剧本
+│   │   ├── 第01集_剧本.md
+│   │   ├── 第02集_剧本.md
+│   │   └── ...
+│   └── 角色设定.md
+├── 📁 02_分镜与素材
+│   ├── 分镜表.xlsx
+│   ├── 📁 角色素材库
+│   │   ├── 📁 角色A_【剧名】
+│   │   └── 📁 角色B_【剧名】
+│   ├── 📁 场景图
+│   └── 📁 分镜图
+│       ├── 第01集_分镜图
+│       └── 第02集_分镜图
+├── 📁 03_视频片段
+│   ├── 📁 第01集_片段
+│   │   ├── 镜头01_版本A.mp4
+│   │   ├── 镜头01_版本B.mp4
+│   │   └── ...
+│   └── 📁 第02集_片段
+├── 📁 04_成片
+│   ├── 第01集_成片.mp4
+│   ├── 第02集_成片.mp4
+│   └── 封面图
+├── 📁 05_发布素材
+│   ├── 标题文案.docx
+│   ├── 封面图
+│   └── 发布链接追踪.xlsx
+└── 📁 06_数据复盘
+    ├── 每周数据复盘.md
+    └── 爆款内容分析.md</code></pre>
+            </section>
+
+            <!-- Footer -->
+            <div class="card" style="margin-top: 48px; text-align: center; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);">
+                <p style="font-size: 16px; font-weight: 600; color: var(--primary-dark); margin-bottom: 12px;">
+                    AI短剧的核心不是"让AI生成一切"，而是"用AI放大你的创意"
+                </p>
+                <p style="color: var(--text-light);">
+                    剧本是人写的、分镜是人设计的、剪辑是人做的——AI只是把你的想法变成画面的工具。<br>
+                    好的内容永远来自好的故事和创意，AI只是让实现成本从几十万降到了几千块。
+                </p>
+                <p style="font-size: 18px; font-weight: 700; color: var(--primary); margin-top: 20px;">
+                    现在就开始：今天写剧本，明天出角色，后天出第一集。
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <a href="#" class="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑</a>
+
+    <script>
+        // Sidebar toggle for mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Active nav item highlighting
+        const sections = document.querySelectorAll('section[id]');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === '#' + current) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Close sidebar when clicking nav item on mobile
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                if (window.innerWidth <= 1024) {
+                    document.getElementById('sidebar').classList.remove('open');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

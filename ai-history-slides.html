@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人工智能发展史</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            padding: 48px 0 32px;
+            margin-bottom: 48px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .page-header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+
+        .page-header .subtitle {
+            font-size: 18px;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 48px;
+            width: 50%;
+            padding: 0 40px;
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+            text-align: right;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 50%;
+            text-align: left;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 4px solid var(--card-bg);
+            box-shadow: var(--shadow);
+            top: 8px;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-dot {
+            right: -10px;
+        }
+
+        .timeline-item:nth-child(even) .timeline-dot {
+            left: -10px;
+        }
+
+        .timeline-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .timeline-year {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .timeline-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .timeline-desc {
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .timeline-tags {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .timeline-item:nth-child(odd) .timeline-tags {
+            justify-content: flex-end;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .tag.highlight {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .tag.milestone {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        /* Era Section */
+        .era-section {
+            margin: 48px 0;
+            padding: 32px;
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+            border-radius: 16px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .era-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .era-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .era-desc {
+            color: var(--text-light);
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+
+        .info-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--primary);
+        }
+
+        .info-card h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .info-card p {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            font-size: 14px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item {
+                width: 100%;
+                left: 0 !important;
+                padding-left: 50px;
+                padding-right: 20px;
+                text-align: left !important;
+            }
+
+            .timeline-item .timeline-dot {
+                left: 10px !important;
+                right: auto !important;
+            }
+
+            .timeline-item .timeline-tags {
+                justify-content: flex-start !important;
+            }
+
+            .page-header h1 {
+                font-size: 28px;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 48px 0;
+            margin-top: 48px;
+            border-top: 2px solid var(--border);
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← 返回 AI短剧/漫剧制作指南</a>
+
+        <header class="page-header">
+            <h1>人工智能发展史</h1>
+            <p class="subtitle">从图灵测试到 ChatGPT —— 探索人工智能七十余年的演进历程</p>
+        </header>
+
+        <!-- 萌芽期 -->
+        <div class="era-section">
+            <div class="era-title">
+                <div class="era-icon">🌱</div>
+                萌芽期 (1950s-1960s) — 梦想与起点
+            </div>
+            <div class="era-desc">
+                人工智能的概念诞生，先驱者们提出了机器可以思考的大胆假设，奠定了理论基础。
+            </div>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1950</div>
+                    <div class="timeline-title">图灵测试</div>
+                    <div class="timeline-desc">阿兰·图灵发表论文《计算机器与智能》，提出著名的"图灵测试"，探讨机器是否能思考，为AI奠定了哲学与理论基础。</div>
+                    <div class="timeline-tags">
+                        <span class="tag milestone">里程碑</span>
+                        <span class="tag">理论基础</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1956</div>
+                    <div class="timeline-title">达特茅斯会议</div>
+                    <div class="timeline-desc">约翰·麦卡锡等科学家在达特茅斯学院召开会议，首次正式提出"人工智能"(Artificial Intelligence) 术语，AI作为独立学科诞生。</div>
+                    <div class="timeline-tags">
+                        <span class="tag milestone">里程碑</span>
+                        <span class="tag highlight">学科诞生</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1957</div>
+                    <div class="timeline-title">感知机 (Perceptron)</div>
+                    <div class="timeline-desc">弗兰克·罗森布拉特发明感知机，这是最早的神经网络模型，能够学习识别简单模式，开启了机器学习的大门。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">神经网络</span>
+                        <span class="tag">机器学习</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1958</div>
+                    <div class="timeline-title">LISP 编程语言</div>
+                    <div class="timeline-desc">约翰·麦卡锡开发LISP语言，成为AI研究的主要编程语言，其符号处理能力深刻影响了后续AI发展。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">编程语言</span>
+                        <span class="tag">符号主义</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第一次寒冬与复苏 -->
+        <div class="era-section">
+            <div class="era-title">
+                <div class="era-icon">❄️</div>
+                第一次寒冬与复苏 (1970s-1980s) — 低谷与探索
+            </div>
+            <div class="era-desc">
+                早期AI承诺过高而能力有限，资金削减进入寒冬；专家系统的兴起带来短暂复苏。
+            </div>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1973</div>
+                    <div class="timeline-title">第一次AI寒冬</div>
+                    <div class="timeline-desc">《莱特希尔报告》批评AI研究未能兑现承诺，英国政府大幅削减AI资金，研究进入第一次低谷期。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">寒冬期</span>
+                        <span class="tag">资金削减</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1980s</div>
+                    <div class="timeline-title">专家系统兴起</div>
+                    <div class="timeline-desc">基于规则的专家系统（如MYCIN、DENDRAL）在医疗、化学等领域取得成功，AI迎来第一次商业化浪潮。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">专家系统</span>
+                        <span class="tag">商业化</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1982</div>
+                    <div class="timeline-title">第五代计算机计划</div>
+                    <div class="timeline-desc">日本启动雄心勃勃的第五代计算机计划，试图开发具备AI能力的并行计算系统，引发全球AI竞赛。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">日本</span>
+                        <span class="tag">并行计算</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1986</div>
+                    <div class="timeline-title">反向传播算法普及</div>
+                    <div class="timeline-desc">杰弗里·辛顿等人推广反向传播算法，使多层神经网络训练成为可能，为深度学习埋下伏笔。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">神经网络</span>
+                        <span class="tag highlight">深度学习伏笔</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第二次寒冬与机器学习兴起 -->
+        <div class="era-section">
+            <div class="era-title">
+                <div class="era-icon">📉</div>
+                第二次寒冬与机器学习兴起 (1990s-2000s) — 统计与数据
+            </div>
+            <div class="era-desc">
+                专家系统局限性暴露，AI再次遇冷；统计学习方法兴起，支持向量机、随机森林等算法成为主流。
+            </div>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1997</div>
+                    <div class="timeline-title">深蓝击败卡斯帕罗夫</div>
+                    <div class="timeline-desc">IBM深蓝超级计算机击败国际象棋世界冠军加里·卡斯帕罗夫，成为AI里程碑事件，首次证明机器可在复杂智力游戏中战胜人类。</div>
+                    <div class="timeline-tags">
+                        <span class="tag milestone">里程碑</span>
+                        <span class="tag">IBM</span>
+                        <span class="tag">游戏AI</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1998</div>
+                    <div class="timeline-title">LeNet-5 卷积神经网络</div>
+                    <div class="timeline-desc">杨立昆提出LeNet-5，成功应用于手写数字识别，展示了卷积神经网络在图像识别中的潜力。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">CNN</span>
+                        <span class="tag">图像识别</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2006</div>
+                    <div class="timeline-title">深度学习复兴</div>
+                    <div class="timeline-desc">杰弗里·辛顿提出深度信念网络，通过逐层预训练解决深层网络训练难题，"深度学习"概念正式提出，神经网络复兴。</div>
+                    <div class="timeline-tags">
+                        <span class="tag milestone">里程碑</span>
+                        <span class="tag highlight">深度学习</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2009</div>
+                    <div class="timeline-title">ImageNet 数据集发布</div>
+                    <div class="timeline-desc">李飞飞发布ImageNet大规模图像数据集，包含超过1400万张标注图片，为计算机视觉研究提供了关键数据基础。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">数据集</span>
+                        <span class="tag">计算机视觉</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 深度学习爆发期 -->
+        <div class="era-section">
+            <div class="era-title">
+                <div class="era-icon">🚀</div>
+                深度学习爆发期 (2010s) — 突破与爆发
+            </div>
+            <div class="era-desc">
+                大数据、GPU算力和算法突破三重驱动，深度学习在图像、语音、自然语言处理领域取得革命性进展。
+            </div>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2012</div>
+                    <div class="timeline-title">AlexNet 革命</div>
+                    <div class="timeline-desc">Alex Krizhevsky 等人提出AlexNet，在ImageNet竞赛中以显著优势获胜，深度学习在图像识别领域实现革命性突破。</div>
+                    <div class="timeline-tags">
+                        <span class="tag milestone">里程碑</span>
+                        <span class="tag">CNN</span>
+                        <span class="tag">GPU训练</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2014</div>
+                    <div class="timeline-title">生成对抗网络 (GAN)</div>
+                    <div class="timeline-desc">伊恩·古德费洛提出GAN，通过生成器和判别器对抗训练生成逼真数据，开创了生成式AI新时代。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">生成式AI</span>
+                        <span class="tag highlight">GAN</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2016</div>
+                    <div class="timeline-title">AlphaGo 击败李世石</div>
+                    <div class="timeline-desc">DeepMind的AlphaGo以4:1击败围棋世界冠军李世石，标志AI在超复杂策略游戏中达到超人水平，引发全球AI热潮。</div>
+                    <div class="timeline-tags">
+                        <span class="tag milestone">里程碑</span>
+                        <span class="tag">DeepMind</span>
+                        <span class="tag">强化学习</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2017</div>
+                    <div class="timeline-title">Transformer 架构</div>
+                    <div class="timeline-desc">谷歌发表《Attention Is All You Need》，提出Transformer架构，完全基于注意力机制，成为现代大语言模型的基石。</div>
+                    <div class="timeline-tags">
+                        <span class="tag milestone">里程碑</span>
+                        <span class="tag highlight">Transformer</span>
+                        <span class="tag">注意力机制</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2018</div>
+                    <div class="timeline-title">BERT 预训练模型</div>
+                    <div class="timeline-desc">谷歌发布BERT模型，采用双向编码器表示，在多项NLP任务上刷新记录，开启预训练+微调范式。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">NLP</span>
+                        <span class="tag">预训练</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 大模型时代 -->
+        <div class="era-section">
+            <div class="era-title">
+                <div class="era-icon">🌊</div>
+                大模型时代 (2020s-至今) — 通用智能曙光
+            </div>
+            <div class="era-desc">
+                大语言模型爆发，AI从专用走向通用，生成式AI、多模态AI、AI Agent等新技术层出不穷，AI进入千行百业。
+            </div>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2020</div>
+                    <div class="timeline-title">GPT-3 发布</div>
+                    <div class="timeline-desc">OpenAI发布GPT-3，参数规模达1750亿，展现出强大的少样本学习和文本生成能力，震惊业界。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">OpenAI</span>
+                        <span class="tag">大语言模型</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2022</div>
+                    <div class="timeline-title">ChatGPT 发布</div>
+                    <div class="timeline-desc">OpenAI发布ChatGPT，基于GPT-3.5优化对话能力，上线两个月用户破亿，引发全球生成式AI浪潮，标志AI进入大众时代。</div>
+                    <div class="timeline-tags">
+                        <span class="tag milestone">里程碑</span>
+                        <span class="tag highlight">现象级</span>
+                        <span class="tag">对话AI</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2022</div>
+                    <div class="timeline-title">Stable Diffusion 开源</div>
+                    <div class="timeline-desc">Stability AI开源Stable Diffusion文生图模型，大幅降低AI绘画门槛，引发AIGC创作热潮，AI艺术进入大众视野。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">AIGC</span>
+                        <span class="tag">文生图</span>
+                        <span class="tag">开源</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2023</div>
+                    <div class="timeline-title">GPT-4 与多模态AI</div>
+                    <div class="timeline-desc">OpenAI发布GPT-4，支持图像输入，推理能力大幅提升；同期谷歌Gemini、Anthropic Claude等竞争产品涌现，大模型竞赛白热化。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">多模态</span>
+                        <span class="tag">GPT-4</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2023</div>
+                    <div class="timeline-title">AI视频生成爆发</div>
+                    <div class="timeline-desc">Runway Gen-2、Pika、可灵AI等视频生成工具相继推出，AI从生成文本、图像扩展到生成视频，开启AI短剧/漫剧新时代。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">视频生成</span>
+                        <span class="tag highlight">AI短剧</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2024-2025</div>
+                    <div class="timeline-title">AI Agent 与推理模型</div>
+                    <div class="timeline-desc">OpenAI o1/o3推理模型、DeepSeek-R1等展现强大逻辑推理能力；AI Agent可自主规划、使用工具、完成任务，向通用人工智能(AGI)迈进。</div>
+                    <div class="timeline-tags">
+                        <span class="tag">AI Agent</span>
+                        <span class="tag">推理模型</span>
+                        <span class="tag">AGI</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2026</div>
+                    <div class="timeline-title">AI 内容创作工业化</div>
+                    <div class="timeline-desc">AI视频生成工具链成熟（可灵3.0、海螺AI、Vidu等），单个人创作者可低成本制作AI短剧、漫剧，AI内容创作进入工业化时代。</div>
+                    <div class="timeline-tags">
+                        <span class="tag milestone">当前</span>
+                        <span class="tag">工业化</span>
+                        <span class="tag highlight">AI短剧</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关键人物 -->
+        <div class="era-section">
+            <div class="era-title">
+                <div class="era-icon">👥</div>
+                AI发展关键人物
+            </div>
+            <div class="era-desc">
+                这些科学家和工程师的卓越贡献推动了AI的每一次突破。
+            </div>
+        </div>
+
+        <div class="cards-grid">
+            <div class="info-card">
+                <h4>阿兰·图灵 (Alan Turing)</h4>
+                <p>计算机科学之父，提出图灵测试和图灵机概念，为AI奠定理论基础。</p>
+            </div>
+            <div class="info-card">
+                <h4>约翰·麦卡锡 (John McCarthy)</h4>
+                <p>首次提出"人工智能"术语，发明LISP语言，AI学科奠基人。</p>
+            </div>
+            <div class="info-card">
+                <h4>杰弗里·辛顿 (Geoffrey Hinton)</h4>
+                <p>深度学习教父，反向传播算法、深度信念网络、图灵奖得主。</p>
+            </div>
+            <div class="info-card">
+                <h4>杨立昆 (Yann LeCun)</h4>
+                <p>卷积神经网络之父，LeNet发明者，Meta首席AI科学家，图灵奖得主。</p>
+            </div>
+            <div class="info-card">
+                <h4>约书亚·本吉奥 (Yoshua Bengio)</h4>
+                <p>深度学习三巨头之一，对神经网络和序列建模做出开创性贡献，图灵奖得主。</p>
+            </div>
+            <div class="info-card">
+                <h4>李飞飞 (Fei-Fei Li)</h4>
+                <p>ImageNet数据集创建者，推动计算机视觉发展，AI民主化倡导者。</p>
+            </div>
+            <div class="info-card">
+                <h4>德米斯·哈萨比斯 (Demis Hassabis)</h4>
+                <p>DeepMind联合创始人，AlphaGo主导者，推动AI在科学发现中的应用。</p>
+            </div>
+            <div class="info-card">
+                <h4>山姆·奥特曼 (Sam Altman)</h4>
+                <p>OpenAI CEO，推动GPT系列和ChatGPT商业化，引领生成式AI浪潮。</p>
+            </div>
+        </div>
+
+        <!-- 技术范式总结 -->
+        <div class="era-section">
+            <div class="era-title">
+                <div class="era-icon">📊</div>
+                AI技术范式演进
+            </div>
+            <div class="era-desc">
+                人工智能发展经历了多个技术范式的转换，从符号主义到连接主义，再到如今的深度学习和大模型。
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>时期</th>
+                        <th>主导范式</th>
+                        <th>核心技术</th>
+                        <th>代表成果</th>
+                        <th>局限性</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1950s-1980s</strong></td>
+                        <td>符号主义</td>
+                        <td>逻辑推理、专家系统、知识图谱</td>
+                        <td>专家系统、定理证明</td>
+                        <td>知识获取瓶颈、缺乏学习能力</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1980s-2000s</strong></td>
+                        <td>连接主义</td>
+                        <td>神经网络、反向传播、SVM</td>
+                        <td>手写识别、人脸识别</td>
+                        <td>浅层网络、计算资源不足</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2006-2012</strong></td>
+                        <td>深度学习萌芽</td>
+                        <td>深度信念网络、CNN</td>
+                        <td>ImageNet突破</td>
+                        <td>数据量不足、训练不稳定</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2012-2017</strong></td>
+                        <td>深度学习爆发</td>
+                        <td>CNN、RNN、GAN、Reinforcement Learning</td>
+                        <td>AlexNet、AlphaGo、GAN</td>
+                        <td>需要大量标注数据、泛化有限</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2017-2022</strong></td>
+                        <td>Transformer与预训练</td>
+                        <td>Attention、BERT、GPT、自监督学习</td>
+                        <td>BERT、GPT-3、ChatGPT</td>
+                        <td>计算成本高、可解释性差</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2022-至今</strong></td>
+                        <td>大模型与生成式AI</td>
+                        <td>LLM、多模态、AI Agent、RLHF</td>
+                        <td>GPT-4、Sora、Claude</td>
+                        <td>幻觉、安全、对齐问题</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>人工智能发展史 · 从图灵测试到 ChatGPT</p>
+            <p style="margin-top: 8px;"><a href="index.html">← 返回 AI短剧/漫剧制作全流程指南</a></p>
+        </div>
+    </div>
+</body>
+</html>
